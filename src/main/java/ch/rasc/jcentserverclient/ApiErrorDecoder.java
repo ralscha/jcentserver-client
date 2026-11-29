@@ -30,6 +30,8 @@ import feign.Response.Body;
  */
 public class ApiErrorDecoder implements feign.codec.ErrorDecoder {
 
+	private static final int MAX_ERROR_BODY_BYTES = 64 * 1024;
+
 	private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
 	@Override
@@ -43,9 +45,14 @@ public class ApiErrorDecoder implements feign.codec.ErrorDecoder {
 		}
 
 		try (Body responseBodySource = body; InputStream inputStream = responseBodySource.asInputStream()) {
-			responseBody = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+			byte[] bytes = inputStream.readNBytes(MAX_ERROR_BODY_BYTES + 1);
+			if (bytes.length > MAX_ERROR_BODY_BYTES) {
+				String prefix = new String(bytes, 0, MAX_ERROR_BODY_BYTES, StandardCharsets.UTF_8);
+				return new ApiException(null, prefix + "...", response.status());
+			}
+			responseBody = new String(bytes, StandardCharsets.UTF_8);
 
-			if (!responseBody.trim().isEmpty()) {
+			if (!responseBody.isBlank()) {
 				try {
 					JsonNode root = this.jsonMapper.readTree(responseBody);
 					JsonNode errorNode = root.get("error");

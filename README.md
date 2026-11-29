@@ -304,6 +304,17 @@ catch (ApiException e) {
 }
 ```
 
+For a read-only request, a caller can retry rate limiting or a server-declared temporary error after a bounded backoff:
+
+```java
+static boolean shouldRetry(ApiException failure) {
+    return failure.hasErrorCode(111)
+        || (failure.error() != null && Boolean.TRUE.equals(failure.error().getTemporary()));
+}
+```
+
+For ordinary response-mode errors, use `response.hasError() && response.error().hasCode(111)`.
+
 ## Requirements
 
 - Java 17 or higher

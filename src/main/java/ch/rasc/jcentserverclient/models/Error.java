@@ -28,6 +28,10 @@ public record Error(@JsonProperty("code") Long code, @JsonProperty("message") St
 		this(code, message, null);
 	}
 
+	public boolean hasCode(long value) {
+		return this.code != null && this.code.longValue() == value;
+	}
+
 	public static Builder builder() {
 		return new Builder();
 	}

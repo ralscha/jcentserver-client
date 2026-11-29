@@ -88,6 +88,14 @@ class ApiErrorDecoderTest {
 		assertThat(exception.error().getTemporary()).isTrue();
 	}
 
+	@Test
+	void shouldBoundOversizedTransportErrorBodies() {
+		String body = "a".repeat(100_000);
+		ApiException exception = (ApiException) this.decoder.decode("method", response(502, body));
+		assertThat(exception.status()).isEqualTo(502);
+		assertThat(exception.getResponseBody()).isEqualTo(body.substring(0, 64 * 1024) + "...");
+	}
+
 	private static Response response(int status, String body) {
 		Request request = Request.create(Request.HttpMethod.POST, "http://localhost:8000/api/publish", Map.of(), null,
 				StandardCharsets.UTF_8, null);

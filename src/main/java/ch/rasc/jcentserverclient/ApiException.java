@@ -73,6 +73,11 @@ public class ApiException extends RuntimeException {
 		return this.statusCode;
 	}
 
+	/** Returns whether the server supplied the given Centrifugo API error code. */
+	public boolean hasErrorCode(int code) {
+		return this.error != null && Integer.valueOf(code).equals(this.error.getCode());
+	}
+
 	public Integer getErrorCode() {
 		return this.error != null ? this.error.getCode() : null;
 	}
