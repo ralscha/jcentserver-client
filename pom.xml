@@ -46,7 +46,7 @@
     </snapshotRepository>
   </distributionManagement>
   <properties>
-    <openfeign.version>13.18</openfeign.version>
+    <openfeign.version>13.19</openfeign.version>
   </properties>
 
   <dependencyManagement>
