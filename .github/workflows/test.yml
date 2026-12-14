@@ -46,7 +46,7 @@ jobs:
       run: ./mvnw clean test
       
     - name: Generate test report
-      uses: dorny/test-reporter@v3.2.0
+      uses: dorny/test-reporter@v3.3.1
       if: success() || failure()
       with:
         name: Maven Tests (Java ${{ matrix.java-version }})
